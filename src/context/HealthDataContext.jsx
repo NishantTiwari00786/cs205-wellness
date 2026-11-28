@@ -1,71 +1,20 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { loadData, saveData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
+import { loadData, saveData } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
-  const [moodEntries, setMoodEntries] = useState([])
-  const [isLoaded, setIsLoaded] = useState(false)
+  const [moodEntries, setMoodEntries] = useState(() => loadData().moodEntries)
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
   const fileHandleRef = useRef(null)
 
-  // Load data on startup
-  useEffect(() => {
-    async function initialize() {
-      // Load from localStorage first
-      const loaded = loadData()
-      setMoodEntries(loaded.moodEntries)
-      setIsLoaded(true)
-      
-      // Try to set up file auto-save
-      const handleInfo = getFileHandleInfo()
-      if (handleInfo && 'showOpenFilePicker' in window) {
-        const handle = await openFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          
-          // Load data from file if it's newer
-          const fileData = await readFile(handle)
-          if (fileData?.moodEntries) {
-            const fileDate = fileData.lastSaved ? new Date(fileData.lastSaved) : null
-            const storageDate = loaded.moodEntries.length > 0 
-              ? new Date(Math.max(...loaded.moodEntries.map(e => e.id))) 
-              : null
-            
-            if (!storageDate || (fileDate && fileDate > storageDate)) {
-              setMoodEntries(fileData.moodEntries)
-              saveData(fileData.moodEntries)
-            }
-          }
-        }
-      } else {
-        // Auto-setup file on first use
-        const handle = await createFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          saveFileHandleInfo(handle)
-          await writeFile(handle, {
-            moodEntries: loaded.moodEntries,
-            lastSaved: new Date().toISOString()
-          })
-        }
-      }
-    }
-    
-    initialize()
-  }, [])
-
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
-    if (isLoaded) {
-      saveData(moodEntries)
-      saveToFile()
-    }
-  }, [moodEntries, isLoaded])
+    saveData(moodEntries)
+    saveToFile()
+  }, [moodEntries])
 
   async function saveToFile() {
     const handle = fileHandleRef.current
@@ -91,7 +40,6 @@ export function HealthDataProvider({ children }) {
     if (handle) {
       fileHandleRef.current = handle
       setFileHandle(handle)
-      saveFileHandleInfo(handle)
       await saveToFile()
       return true
     }
@@ -103,7 +51,6 @@ export function HealthDataProvider({ children }) {
     if (handle) {
       fileHandleRef.current = handle
       setFileHandle(handle)
-      saveFileHandleInfo(handle)
       
       const data = await readFile(handle)
       if (data?.moodEntries) {
