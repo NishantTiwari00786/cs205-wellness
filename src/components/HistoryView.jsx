@@ -54,7 +54,7 @@ function HistoryView() {
                             deleteMoodEntry(entry.id)
                           }
                         }}
-                        className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded hover:bg-red-50 transition-colors"
+                        className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded-sm hover:bg-red-50 transition-colors"
                         title="Delete this entry"
                       >
                         Delete

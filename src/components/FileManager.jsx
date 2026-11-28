@@ -212,7 +212,7 @@ function FileManager() {
           <p className="text-xs text-gray-600 mb-2">
             Your JSON file should follow this structure:
           </p>
-          <pre className="bg-gray-50 p-3 rounded text-xs overflow-x-auto">
+          <pre className="bg-gray-50 p-3 rounded-sm text-xs overflow-x-auto">
 {`{
   "moodEntries": [
     {
