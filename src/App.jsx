@@ -5,6 +5,7 @@ import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
+import MoodInsights from './components/MoodInsights' // NEW
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -60,6 +61,7 @@ function App() {
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <MoodInsights /> {/* NEW */}
                 <MoodTracker />
                 <DailyGraph />
                 <WeeklyGraph />
