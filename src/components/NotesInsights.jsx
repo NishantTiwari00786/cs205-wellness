@@ -10,19 +10,26 @@ function NotesInsights() {
   const moodEntries = useEntries('mood')
 
   const { overall, better, worse } = useMemo(() => {
-    const moodsByWord = {}
+    const notesByWord = {}
     for (const entry of moodEntries) {
       if (!entry.note) continue
       // Count each word once per note.
       for (const word of new Set(entry.note.toLowerCase().match(/[a-z']+/g))) {
-        if (word.length >= 3 && !IGNORED_WORDS.has(word)) (moodsByWord[word] ??= []).push(entry.value)
+        if (word.length >= 3 && !IGNORED_WORDS.has(word)) (notesByWord[word] ??= []).push(entry)
       }
     }
 
     const overall = moodEntries.length ? average(moodEntries.map((e) => e.value)) : null
-    const words = Object.entries(moodsByWord)
-      .filter(([, moods]) => moods.length >= MIN_MENTIONS)
-      .map(([word, moods]) => ({ word, avg: average(moods), count: moods.length }))
+    // Words that only ever appear together ("slept badly") are one finding, so keep just the first of them.
+    const seenNoteSets = new Set()
+    const words = Object.entries(notesByWord)
+      .filter(([, notes]) => {
+        const noteSet = notes.map((e) => e.id).join()
+        if (notes.length < MIN_MENTIONS || seenNoteSets.has(noteSet)) return false
+        seenNoteSets.add(noteSet)
+        return true
+      })
+      .map(([word, notes]) => ({ word, avg: average(notes.map((e) => e.value)), count: notes.length }))
       .sort((a, b) => b.avg - a.avg)
 
     return {

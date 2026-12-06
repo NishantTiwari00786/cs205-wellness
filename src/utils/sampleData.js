@@ -1,11 +1,13 @@
 const DAYS = 90
 const WEEKDAY_EFFECT = [0.6, -0.6, -0.2, 0, 0.1, 0.4, 0.8] // Sunday through Saturday
+// Topics show up at more than one mood level (work, exams, the gym), like real notes,
+// so each word's average mood lands somewhere in between instead of on a single value.
 const NOTES = {
-  1: ['Rough day, barely slept', 'Everything went wrong today'],
-  2: ['Midterm stress', 'Long day at work', 'Skipped the gym, feeling sluggish'],
-  3: ['Normal day', 'Lots of meetings', 'Tired but okay'],
-  4: ['Good workout this morning', 'Productive study session', 'Dinner with friends'],
-  5: ['Great day with family', 'Aced my exam!', 'Weekend hike'],
+  1: ['Sick and exhausted', 'Slept badly, deadline stress', 'Stressful day at work'],
+  2: ['Deadline at work', 'Exam stress', 'Skipped the gym', 'Slept badly'],
+  3: ['Busy day at work', 'Tired but fine', 'Studied for my exam', 'Meetings at work'],
+  4: ['Gym in the morning', 'Dinner with friends', 'Productive day at work', 'Walk in the park'],
+  5: ['Aced my exam', 'Hike with friends', 'Walk to the gym', 'Weekend with family'],
 }
 const MEDICATIONS = [
   { name: 'Vitamin D', dose: '1000 IU', takenRate: 0.85 },
@@ -68,7 +70,8 @@ export function generateSampleData() {
     for (let i = 0; i < checkIns; i++) {
       const mood = clamp(Math.round(randomNormal(expectedMood, 0.7)), 1, 5)
       const entry = { type: 'mood', value: mood }
-      if (Math.random() < 0.3) entry.note = pick(NOTES[mood])
+      // People tend to write more on hard days.
+      if (Math.random() < (mood <= 2 ? 0.6 : 0.3)) entry.note = pick(NOTES[mood])
       add(entry, at(9 + Math.floor(Math.random() * 13)))
     }
   }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 import { TRACKERS } from '../config/trackers'
-import { formatNumber, average } from '../utils/helpers'
+import { average } from '../utils/helpers'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -19,13 +19,16 @@ function WeeklyReport() {
         .map((entry) => entry.value)
 
     return Object.keys(TRACKERS).map((type) => {
+      // Daily trackers and mood are averaged; event trackers like medication are totaled.
+      const averaged = type === 'mood' || TRACKERS[type].daily
       const [current, previous] = [0, 1].map((weeksAgo) => {
         const values = valuesFor(type, weeksAgo)
-        // Daily trackers and mood are averaged; event trackers like medication are totaled.
-        if (type !== 'mood' && !TRACKERS[type].daily) return values.reduce((sum, v) => sum + v, 0)
+        if (!averaged) return values.reduce((sum, v) => sum + v, 0)
         return values.length ? average(values) : null
       })
-      return { type, current, previous }
+      // Totals and steps are whole numbers; the other averages get one decimal.
+      const decimals = averaged && Math.abs(current ?? previous ?? 0) < 100 ? 1 : 0
+      return { type, current, previous, decimals }
     })
   }, [entries])
 
@@ -36,33 +39,36 @@ function WeeklyReport() {
         <thead>
           <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
             <th className="py-2 font-medium">Tracker</th>
-            <th className="py-2 font-medium text-right">Last 7 days</th>
-            <th className="py-2 font-medium text-right">7 days before</th>
-            <th className="py-2 font-medium text-right">Change</th>
+            <th className="py-2 pl-3 font-medium text-right">Last 7 days</th>
+            <th className="py-2 pl-3 font-medium text-right">7 days before</th>
+            <th className="py-2 pl-3 font-medium text-right">Change</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ type, current, previous }) => {
-            // Round to the precision shown, so a tiny change reads as 0 instead of "▲ +0".
-            const change =
-              current === null || previous === null
-                ? null
-                : Number((current - previous).toFixed(Math.abs(current) >= 100 ? 0 : 1)) || 0
+          {rows.map(({ type, current, previous, decimals }) => {
+            const format = (value) =>
+              value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+            // The change comes from the rounded numbers, so it always matches the two numbers shown
+            // (6.9 and 6.9 show no change, not "+0.1"). "|| 0" turns -0 into 0.
+            const round = (value) => Number(value.toFixed(decimals))
+            const change = current === null || previous === null ? null : round(round(current) - round(previous)) || 0
             return (
               <tr key={type} className="border-b border-gray-100 dark:border-gray-700 last:border-b-0">
                 <td className="py-2 text-gray-800 dark:text-gray-100">
                   {TRACKERS[type].reportLabel ?? TRACKERS[type].label}
                 </td>
-                <td className="py-2 text-right font-medium text-gray-800 dark:text-gray-100">
-                  {current === null ? '—' : formatNumber(current)}
+                <td className="py-2 pl-3 text-right font-medium text-gray-800 dark:text-gray-100">
+                  {current === null ? '—' : format(current)}
                 </td>
-                <td className="py-2 text-right text-gray-600 dark:text-gray-300">{previous === null ? '—' : formatNumber(previous)}</td>
+                <td className="py-2 pl-3 text-right text-gray-600 dark:text-gray-300">
+                  {previous === null ? '—' : format(previous)}
+                </td>
                 <td
-                  className={`py-2 text-right font-medium ${
+                  className={`py-2 pl-3 text-right font-medium whitespace-nowrap ${
                     !change ? 'text-gray-500 dark:text-gray-400' : change > 0 ? 'text-green-600 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
-                  {change === null ? '—' : `${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${formatNumber(change)}`}
+                  {change === null ? '—' : `${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${format(change)}`}
                 </td>
               </tr>
             )

@@ -27,7 +27,7 @@ function App() {
 
   return (
     <HealthDataProvider>
-      <div className="min-h-screen bg-linear-to-br from-blue-50 dark:from-gray-900 to-indigo-100 dark:to-gray-950">
+      <div className="min-h-screen pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] bg-linear-to-br from-blue-50 dark:from-gray-900 to-indigo-100 dark:to-gray-950">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           <header className="mb-8 flex items-start justify-between gap-4">
             <div>

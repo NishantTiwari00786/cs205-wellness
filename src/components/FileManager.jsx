@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
+// Only Chromium desktop browsers can keep a file open and write to it. Safari, Firefox and the phone apps can't.
+const CAN_AUTO_SAVE = 'showSaveFilePicker' in window
+
 function FileManager() {
   const { exportData, importData, clearAllData, loadSampleData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
@@ -90,55 +93,64 @@ function FileManager() {
       <div className="space-y-4">
         <div>
           <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Auto-Save Status</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Data is automatically saved to a file whenever you make changes.
-          </p>
-          {fileHandle ? (
-            <div className="mb-3 p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-lg">
-              <p className="text-sm text-green-700 dark:text-green-300">
-                <strong>Auto-save enabled:</strong> {fileHandle.name || 'File selected'}
+          {CAN_AUTO_SAVE ? (
+            <>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                Data is automatically saved to a file whenever you make changes.
               </p>
-              {fileStatus === 'saving' && (
-                <p className="text-xs text-green-600 dark:text-green-400 mt-1">Saving...</p>
+              {fileHandle ? (
+                <div className="mb-3 p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-lg">
+                  <p className="text-sm text-green-700 dark:text-green-300">
+                    <strong>Auto-save enabled:</strong> {fileHandle.name || 'File selected'}
+                  </p>
+                  {fileStatus === 'saving' && (
+                    <p className="text-xs text-green-600 dark:text-green-400 mt-1">Saving...</p>
+                  )}
+                  {fileStatus === 'saved' && (
+                    <p className="text-xs text-green-600 dark:text-green-400 mt-1">Saved successfully!</p>
+                  )}
+                  {fileStatus === 'error' && (
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">Error saving to file</p>
+                  )}
+                </div>
+              ) : (
+                <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    Your data is saved to browser storage. Click "Set Up File Now" to also keep a copy in a file on your computer.
+                  </p>
+                </div>
               )}
-              {fileStatus === 'saved' && (
-                <p className="text-xs text-green-600 dark:text-green-400 mt-1">Saved successfully!</p>
-              )}
-              {fileStatus === 'error' && (
-                <p className="text-xs text-red-600 dark:text-red-400 mt-1">Error saving to file</p>
-              )}
-            </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    if (await setupFileHandle()) {
+                      setImportSuccess('File set up. Changes now save to it automatically.')
+                      setTimeout(() => setImportSuccess(''), 3000)
+                    }
+                  }}
+                  className="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                >
+                  {fileHandle ? 'Change File Location' : 'Set Up File Now'}
+                </button>
+                <button
+                  onClick={async () => {
+                    if (await loadFromFile()) {
+                      setImportSuccess('Data loaded from file.')
+                      setTimeout(() => setImportSuccess(''), 3000)
+                    }
+                  }}
+                  className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
+                  Load from File
+                </button>
+              </div>
+            </>
           ) : (
-            <div className="mb-3 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <p className="text-sm text-blue-700 dark:text-blue-300">
-                Your data is saved to browser storage. Click "Set Up File Now" to also keep a copy in a file on your computer.
-              </p>
-            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Your data is saved on this device. Automatic file backup needs Chrome or Edge on a computer, so use
+              Manual Export below to keep a copy.
+            </p>
           )}
-          <div className="flex gap-2">
-            <button
-              onClick={async () => {
-                if (await setupFileHandle()) {
-                  setImportSuccess('File set up. Changes now save to it automatically.')
-                  setTimeout(() => setImportSuccess(''), 3000)
-                }
-              }}
-              className="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-            >
-              {fileHandle ? 'Change File Location' : 'Set Up File Now'}
-            </button>
-            <button
-              onClick={async () => {
-                if (await loadFromFile()) {
-                  setImportSuccess('Data loaded from file.')
-                  setTimeout(() => setImportSuccess(''), 3000)
-                }
-              }}
-              className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              Load from File
-            </button>
-          </div>
         </div>
 
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
@@ -172,7 +184,7 @@ function FileManager() {
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
             Load data from a JSON file or paste JSON directly
           </p>
-
+          
           <div className="mb-3">
             <input
               type="file"
