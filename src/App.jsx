@@ -1,87 +1,79 @@
 import { useState } from 'react'
 import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
+import DailyTracker from './modules/DailyTracker'
+import MedicationTracker from './modules/MedicationTracker'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
-import MoodInsights from './components/MoodInsights' 
+import MoodInsights from './components/MoodInsights'
 import MoodTrend from './components/MoodTrend'
-import SleepTracker from './modules/SleepTracker'
 import SleepMoodCorrelation from './components/SleepMoodCorrelation'
 
+const TABS = [
+  { id: 'today', label: 'Today' },
+  { id: 'insights', label: 'Insights' },
+  { id: 'history', label: 'History' },
+  { id: 'data', label: 'Data' },
+]
+
 function App() {
-  const [activeTab, setActiveTab] = useState('dashboard')
+  const [activeTab, setActiveTab] = useState('today')
 
   return (
     <HealthDataProvider>
       <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100">
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           <header className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Mood Tracking App
-            </h1>
+            <h1 className="text-4xl font-bold text-gray-800 mb-2">Wellness Tracker</h1>
             <p className="text-gray-600">
-              Track how you feel over time with a simple 1–5 mood scale
+              Track your mood, sleep, water, steps and medications, and see what affects how you feel.
             </p>
           </header>
 
           <div className="mb-6 border-b border-gray-200">
             <nav className="flex space-x-8">
-              <button
-                onClick={() => setActiveTab('dashboard')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'dashboard'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Dashboard
-              </button>
-              <button
-                onClick={() => setActiveTab('history')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'history'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                History
-              </button>
-              <button
-                onClick={() => setActiveTab('data')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'data'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Data Management
-              </button>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                    activeTab === tab.id
+                      ? 'border-indigo-500 text-indigo-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </nav>
           </div>
 
-          {activeTab === 'dashboard' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <MoodInsights /> {/* NEW */}
-                <MoodTracker />
-                <DailyGraph />
-                <SleepTracker />
-                <SleepMoodCorrelation />
-                <WeeklyGraph />
-                <MoodTrend />
-              </div>
+          {activeTab === 'today' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MoodTracker />
+              <DailyGraph />
+              <DailyTracker type="sleep" />
+              <DailyTracker type="water" />
+              <DailyTracker type="steps" />
+              <MedicationTracker />
             </div>
           )}
 
-          {activeTab === 'history' && (
-            <HistoryView />
+          {activeTab === 'insights' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MoodInsights />
+              <SleepMoodCorrelation />
+              <MoodTrend />
+              <WeeklyGraph />
+            </div>
           )}
 
-          {activeTab === 'data' && (
-            <FileManager />
-          )}
+          {activeTab === 'history' && <HistoryView />}
+
+          {activeTab === 'data' && <FileManager />}
         </div>
       </div>
     </HealthDataProvider>

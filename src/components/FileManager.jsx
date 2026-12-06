@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function FileManager() {
-  const { exportData, importData, clearEntries, loadSampleData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
+  const { exportData, importData, clearAllData, loadSampleData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
   const [importSuccess, setImportSuccess] = useState('')
@@ -67,14 +67,14 @@ function FileManager() {
   const handleLoadSample = () => {
     if (window.confirm('Replace all your data with 90 days of sample data?')) {
       loadSampleData()
-      setImportSuccess('Loaded 90 days of sample mood and sleep data.')
+      setImportSuccess('Loaded 90 days of sample data for every tracker.')
       setTimeout(() => setImportSuccess(''), 3000)
     }
   }
 
   const handleClear = () => {
     if (window.confirm('Are you sure you want to clear all data? This cannot be undone.')) {
-      clearEntries()
+      clearAllData()
       setImportText('')
       setImportSuccess('All data cleared.')
       setTimeout(() => setImportSuccess(''), 3000)
@@ -144,7 +144,7 @@ function FileManager() {
         <div className="border-t border-gray-200 pt-4">
           <h3 className="text-lg font-medium text-gray-700 mb-2">Try It with Sample Data</h3>
           <p className="text-sm text-gray-600 mb-3">
-            Fill the app with 90 days of generated mood and sleep data ending today. This replaces your current data.
+            Fill the app with 90 days of generated data for every tracker, ending today. This replaces your current data.
           </p>
           <button
             onClick={handleLoadSample}
@@ -240,13 +240,12 @@ function FileManager() {
 {`{
   "version": 2,
   "entries": [
-    {
-      "id": 1234567890,
-      "type": "mood",
-      "value": 4,
-      "timestamp": "2026-01-15T12:00:00.000Z",
-      "note": "optional, up to 140 characters"
-    }
+    { "id": 1, "type": "mood", "value": 4, "timestamp": "2026-01-15T12:00:00.000Z", "note": "optional" },
+    { "id": 2, "type": "sleep", "value": 7.5, "timestamp": "2026-01-15T07:30:00.000Z" },
+    { "id": 3, "type": "medication", "value": 1, "medicationId": 10, "timestamp": "2026-01-15T08:00:00.000Z" }
+  ],
+  "medications": [
+    { "id": 10, "name": "Vitamin D", "dose": "1000 IU", "addedAt": "2026-01-01T00:00:00.000Z" }
   ]
 }`}
           </pre>

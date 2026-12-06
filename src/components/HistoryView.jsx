@@ -4,7 +4,7 @@ import { TRACKERS } from '../config/trackers'
 import { formatDate, formatTime } from '../utils/helpers'
 
 function HistoryView() {
-  const { entries, deleteEntry } = useHealthData()
+  const { entries, medications, deleteEntry } = useHealthData()
 
   // Newest first; object keys keep insertion order, so the date groups stay newest first too.
   const groupedByDate = useMemo(() => {
@@ -15,13 +15,17 @@ function HistoryView() {
     return grouped
   }, [entries])
 
+  const medicationNames = Object.fromEntries(
+    medications.map((med) => [med.id, med.dose ? `${med.name} (${med.dose})` : med.name])
+  )
+
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">History</h2>
 
       {entries.length === 0 ? (
         <p className="text-gray-500 text-center py-8">
-          No history yet. Log your mood or sleep to see it here.
+          No history yet. Log something on the Today tab to see it here.
         </p>
       ) : (
         <div className="space-y-6">
@@ -36,7 +40,9 @@ function HistoryView() {
                   >
                     <div className="flex-1">
                       <span className="font-medium text-gray-800">
-                        {TRACKERS[entry.type].label}: {entry.value} {TRACKERS[entry.type].unit}
+                        {entry.type === 'medication'
+                          ? `Took ${medicationNames[entry.medicationId]}`
+                          : `${TRACKERS[entry.type].label}: ${entry.value.toLocaleString()} ${TRACKERS[entry.type].unit}`.trim()}
                       </span>
                       <span className="text-gray-500 text-sm ml-2">• {formatTime(entry.timestamp)}</span>
                       {entry.note && <p className="text-sm text-gray-600 italic mt-1">{entry.note}</p>}

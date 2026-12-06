@@ -1,21 +1,24 @@
 import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
-import { loadEntries, saveEntries, parseData } from '../utils/storage'
+import { loadData, saveData, parseData } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 import { generateSampleData } from '../utils/sampleData'
+import { formatDate } from '../utils/helpers'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
-  const [entries, setEntries] = useState(loadEntries)
+  const [initialData] = useState(loadData)
+  const [entries, setEntries] = useState(initialData.entries)
+  const [medications, setMedications] = useState(initialData.medications)
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
   const fileHandleRef = useRef(null)
 
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
-    saveEntries(entries)
+    saveData(entries, medications)
     saveToFile()
-  }, [entries])
+  }, [entries, medications])
 
   async function saveToFile() {
     const handle = fileHandleRef.current
@@ -25,6 +28,7 @@ export function HealthDataProvider({ children }) {
     const success = await writeFile(handle, {
       version: 2,
       entries,
+      medications,
       lastSaved: new Date().toISOString()
     })
 
@@ -48,6 +52,11 @@ export function HealthDataProvider({ children }) {
     return false
   }
 
+  const replaceAllData = (data) => {
+    setEntries(data.entries)
+    setMedications(data.medications)
+  }
+
   async function loadFromFile() {
     const handle = await openFile()
     if (handle) {
@@ -56,7 +65,7 @@ export function HealthDataProvider({ children }) {
 
       const result = parseData(await readFile(handle))
       if (result) {
-        setEntries(result.entries)
+        replaceAllData(result)
         return true
       }
     }
@@ -72,22 +81,44 @@ export function HealthDataProvider({ children }) {
     setEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
-  const clearEntries = () => {
-    setEntries([])
+  // For trackers that hold one total per day: replaces today's entry if there is one.
+  const setDailyValue = (type, value) => {
+    const today = formatDate(new Date())
+    setEntries((prev) => [
+      ...prev.filter((entry) => entry.type !== type || formatDate(entry.timestamp) !== today),
+      { id: Date.now(), type, value, timestamp: new Date().toISOString() },
+    ])
   }
-  
+
+  const addMedication = (name, dose) => {
+    setMedications((prev) => [...prev, { id: Date.now(), name, dose, addedAt: new Date().toISOString() }])
+  }
+
+  const removeMedication = (id) => {
+    setMedications((prev) => prev.filter((med) => med.id !== id))
+    setEntries((prev) => prev.filter((entry) => entry.medicationId !== id))
+  }
+
+  const clearAllData = () => {
+    replaceAllData({ entries: [], medications: [] })
+  }
+
   const loadSampleData = () => {
-    setEntries(generateSampleData())
+    replaceAllData(generateSampleData())
   }
 
   const exportData = () => {
-    return JSON.stringify({ version: 2, entries, exportedAt: new Date().toISOString() }, null, 2)
+    return JSON.stringify(
+      { version: 2, entries, medications, exportedAt: new Date().toISOString() },
+      null,
+      2
+    )
   }
 
   const importData = (jsonString) => {
     try {
       const result = parseData(JSON.parse(jsonString))
-      if (result) setEntries(result.entries)
+      if (result) replaceAllData(result)
       return result
     } catch {
       return null
@@ -98,9 +129,13 @@ export function HealthDataProvider({ children }) {
     <HealthDataContext.Provider
       value={{
         entries,
+        medications,
         addEntry,
         deleteEntry,
-        clearEntries,
+        setDailyValue,
+        addMedication,
+        removeMedication,
+        clearAllData,
         loadSampleData,
         exportData,
         importData,
