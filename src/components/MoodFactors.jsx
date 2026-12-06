@@ -69,16 +69,16 @@ function MoodFactors() {
   const when = nextDay ? 'the next day' : 'that day'
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 lg:col-span-2">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 lg:col-span-2">
       <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-        <h2 className="text-2xl font-semibold text-gray-800">What Affects Your Mood Most?</h2>
-        <div className="flex rounded-lg bg-gray-100 p-1 text-sm" role="group" aria-label="Compare with">
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">What Affects Your Mood Most?</h2>
+        <div className="flex rounded-lg bg-gray-100 dark:bg-gray-700 p-1 text-sm" role="group" aria-label="Compare with">
           {[false, true].map((option) => (
             <button
               key={String(option)}
               onClick={() => setNextDay(option)}
               aria-pressed={nextDay === option}
-              className={`px-3 py-1 rounded-md ${nextDay === option ? 'bg-white shadow text-indigo-700' : 'text-gray-600'}`}
+              className={`px-3 py-1 rounded-md ${nextDay === option ? 'bg-white dark:bg-gray-800 shadow text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'}`}
             >
               {option ? 'Next-day mood' : 'Same-day mood'}
             </button>
@@ -87,13 +87,13 @@ function MoodFactors() {
       </div>
 
       {ranked.length === 0 ? (
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           Log at least {MIN_DAYS} days of mood alongside sleep, water or steps to see what affects your mood.
         </p>
       ) : (
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <p className="text-gray-700 mb-3">
+            <p className="text-gray-700 dark:text-gray-200 mb-3">
               <strong>{TRACKERS[ranked[0].type].label}</strong> has the strongest link with your mood {when}.
               Click a factor for details.
             </p>
@@ -104,16 +104,16 @@ function MoodFactors() {
                     onClick={() => setSelected(type)}
                     disabled={r === null}
                     className={`w-full text-left p-3 rounded-lg border ${
-                      detail?.type === type ? 'border-indigo-400 bg-indigo-50' : 'border-gray-200 hover:bg-gray-50'
+                      detail?.type === type ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/40' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                     } disabled:opacity-50 disabled:cursor-default`}
                   >
                     <div className="flex justify-between text-sm mb-1">
-                      <span className="font-medium text-gray-800">{TRACKERS[type].label}</span>
-                      <span className="text-gray-600">
+                      <span className="font-medium text-gray-800 dark:text-gray-100">{TRACKERS[type].label}</span>
+                      <span className="text-gray-600 dark:text-gray-300">
                         {r === null ? `${points.length} of ${MIN_DAYS} days needed` : `r = ${r.toFixed(2)} · ${summary}`}
                       </span>
                     </div>
-                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                       <div
                         className={`h-2 rounded-full ${r < 0 ? 'bg-rose-400' : 'bg-indigo-500'}`}
                         style={{ width: `${Math.abs(r ?? 0) * 100}%` }}
@@ -123,7 +123,7 @@ function MoodFactors() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-gray-500 mt-3">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
               r ranges from −1 to 1; further from 0 means a stronger link. Correlation isn&apos;t causation: a
               stressful week can affect sleep and mood at the same time.
             </p>
@@ -136,12 +136,12 @@ function MoodFactors() {
                   [`Reached ${formatNumber(TRACKERS[detail.type].goal)} ${TRACKERS[detail.type].unit}`, detail.metGoal],
                   ['Below goal', detail.missedGoal],
                 ].map(([label, moods]) => (
-                  <div key={label} className="bg-indigo-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-600">{label}</p>
-                    <p className="text-xl font-semibold text-indigo-700">
+                  <div key={label} className="bg-indigo-50 dark:bg-indigo-950/40 rounded-lg p-3">
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
+                    <p className="text-xl font-semibold text-indigo-700 dark:text-indigo-300">
                       {moods.length ? `${average(moods).toFixed(1)} mood` : '—'}
                     </p>
-                    <p className="text-xs text-gray-500">{moods.length} days</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{moods.length} days</p>
                   </div>
                 ))}
               </div>

@@ -33,25 +33,25 @@ function NotesInsights() {
   }, [moodEntries])
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-2">What Your Notes Say</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">What Your Notes Say</h3>
       {better.length === 0 && worse.length === 0 ? (
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           Add notes when you log your mood. Once a word appears in {MIN_MENTIONS} notes, you&apos;ll see whether it
           comes up on better or tougher days.
         </p>
       ) : (
         <>
-          <p className="text-gray-600 mb-4">
+          <p className="text-gray-600 dark:text-gray-300 mb-4">
             Your average mood is {overall.toFixed(1)}. Words from your notes on days above and below that:
           </p>
           <div className="grid grid-cols-2 gap-4">
             {[
-              ['Better days', better, 'bg-green-50 text-green-800'],
-              ['Tougher days', worse, 'bg-rose-50 text-rose-800'],
+              ['Better days', better, 'bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300'],
+              ['Tougher days', worse, 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300'],
             ].map(([title, words, colors]) => (
               <div key={title}>
-                <h4 className="text-sm font-medium text-gray-700 mb-2">{title}</h4>
+                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">{title}</h4>
                 <ul className="space-y-2">
                   {words.map(({ word, avg, count }) => (
                     <li key={word} className={`rounded-lg px-3 py-2 ${colors}`}>

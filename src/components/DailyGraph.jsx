@@ -17,12 +17,12 @@ function DailyGraph() {
   const hasTodayData = dailyData.length > 0
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-2">Today&apos;s Mood</h3>
-      <p className="text-sm text-gray-500 mb-4">{todayStr}</p>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">Today&apos;s Mood</h3>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{todayStr}</p>
       {!hasTodayData && (
-        <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-          <p className="text-sm text-yellow-700">
+        <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+          <p className="text-sm text-yellow-700 dark:text-yellow-300">
             No moods logged for today yet. Record how you feel to see it here.
           </p>
         </div>

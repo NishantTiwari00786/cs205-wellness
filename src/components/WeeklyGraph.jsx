@@ -30,8 +30,8 @@ function WeeklyGraph() {
   }, [moodEntries])
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-4">Last 7 Days – Average Mood</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Last 7 Days – Average Mood</h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={weeklyData}>
           <CartesianGrid strokeDasharray="3 3" />

@@ -30,11 +30,11 @@ function WeeklyReport() {
   }, [entries])
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-4">Weekly Report Card</h3>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Weekly Report Card</h3>
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-gray-500 border-b border-gray-200">
+          <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
             <th className="py-2 font-medium">Tracker</th>
             <th className="py-2 font-medium text-right">Last 7 days</th>
             <th className="py-2 font-medium text-right">7 days before</th>
@@ -43,19 +43,23 @@ function WeeklyReport() {
         </thead>
         <tbody>
           {rows.map(({ type, current, previous }) => {
-            const change = current !== null && previous !== null ? current - previous : null
+            // Round to the precision shown, so a tiny change reads as 0 instead of "▲ +0".
+            const change =
+              current === null || previous === null
+                ? null
+                : Number((current - previous).toFixed(Math.abs(current) >= 100 ? 0 : 1)) || 0
             return (
-              <tr key={type} className="border-b border-gray-100 last:border-b-0">
-                <td className="py-2 text-gray-800">
+              <tr key={type} className="border-b border-gray-100 dark:border-gray-700 last:border-b-0">
+                <td className="py-2 text-gray-800 dark:text-gray-100">
                   {TRACKERS[type].reportLabel ?? TRACKERS[type].label}
                 </td>
-                <td className="py-2 text-right font-medium text-gray-800">
+                <td className="py-2 text-right font-medium text-gray-800 dark:text-gray-100">
                   {current === null ? '—' : formatNumber(current)}
                 </td>
-                <td className="py-2 text-right text-gray-600">{previous === null ? '—' : formatNumber(previous)}</td>
+                <td className="py-2 text-right text-gray-600 dark:text-gray-300">{previous === null ? '—' : formatNumber(previous)}</td>
                 <td
                   className={`py-2 text-right font-medium ${
-                    !change ? 'text-gray-500' : change > 0 ? 'text-green-600' : 'text-rose-600'
+                    !change ? 'text-gray-500 dark:text-gray-400' : change > 0 ? 'text-green-600 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {change === null ? '—' : `${change > 0 ? '▲ +' : change < 0 ? '▼ ' : ''}${formatNumber(change)}`}
@@ -65,7 +69,7 @@ function WeeklyReport() {
           })}
         </tbody>
       </table>
-      <p className="text-xs text-gray-500 mt-3">Green means more than the week before. For every tracker here, more is better.</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">Green means more than the week before. For every tracker here, more is better.</p>
     </div>
   )
 }

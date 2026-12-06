@@ -44,9 +44,9 @@ function DailyTracker({ type }) {
   const draftIsValid = draft !== '' && isValidValue(type, Number(draft))
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-1">{label}</h2>
-      <p className="text-gray-600 mb-4">{prompt}</p>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">{label}</h2>
+      <p className="text-gray-600 dark:text-gray-300 mb-4">{prompt}</p>
 
       {input === 'counter' ? (
         <div className="flex items-center justify-center gap-6 mb-4">
@@ -54,11 +54,11 @@ function DailyTracker({ type }) {
             onClick={() => setDailyValue(type, current - step)}
             disabled={current <= min}
             aria-label={`Remove one from ${label.toLowerCase()}`}
-            className="w-12 h-12 rounded-full bg-gray-100 text-2xl font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+            className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-700 text-2xl font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-40"
           >
             −
           </button>
-          <span className="text-4xl font-semibold text-gray-800 w-16 text-center">{current}</span>
+          <span className="text-4xl font-semibold text-gray-800 dark:text-gray-100 w-16 text-center">{current}</span>
           <button
             onClick={() => setDailyValue(type, current + step)}
             disabled={current >= max}
@@ -79,7 +79,7 @@ function DailyTracker({ type }) {
             step={step}
             placeholder={`${label} (${unit})`}
             aria-label={prompt}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
           <button
             onClick={() => {
@@ -87,33 +87,33 @@ function DailyTracker({ type }) {
               setDraft('')
             }}
             disabled={!draftIsValid}
-            className="px-6 py-2 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"
+            className="px-6 py-2 rounded-lg font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-200 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-400 disabled:cursor-not-allowed"
           >
             Save
           </button>
         </div>
       )}
 
-      <div className="mb-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div className="mb-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
         <div
           className="h-2 rounded-full transition-all"
           style={{ width: `${Math.min(100, (current / goal) * 100)}%`, backgroundColor: color }}
         />
       </div>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
         Today: {formatNumber(current)} / {formatNumber(goal)} {unit}
-        {current >= goal && <span className="text-green-600 font-medium"> · Goal met</span>}
+        {current >= goal && <span className="text-green-600 dark:text-green-400 font-medium"> · Goal met</span>}
         {input !== 'counter' && today !== null && ' · Saving again replaces today'}
       </p>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
-        <div className="bg-indigo-50 rounded-lg p-3">
-          <p className="text-xs text-gray-600">7-day average</p>
-          <p className="text-xl font-semibold text-indigo-700">{average === null ? '—' : formatNumber(average)}</p>
+        <div className="bg-indigo-50 dark:bg-indigo-950/40 rounded-lg p-3">
+          <p className="text-xs text-gray-600 dark:text-gray-300">7-day average</p>
+          <p className="text-xl font-semibold text-indigo-700 dark:text-indigo-300">{average === null ? '—' : formatNumber(average)}</p>
         </div>
-        <div className="bg-indigo-50 rounded-lg p-3">
-          <p className="text-xs text-gray-600">Goal streak</p>
-          <p className="text-xl font-semibold text-indigo-700">
+        <div className="bg-indigo-50 dark:bg-indigo-950/40 rounded-lg p-3">
+          <p className="text-xs text-gray-600 dark:text-gray-300">Goal streak</p>
+          <p className="text-xl font-semibold text-indigo-700 dark:text-indigo-300">
             {streak} day{streak === 1 ? '' : 's'}
           </p>
         </div>

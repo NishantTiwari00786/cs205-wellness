@@ -45,22 +45,22 @@ function BreathingExercise() {
   const remaining = minutes * 60 - elapsed
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-1">Breathing Exercise</h2>
-      <p className="text-gray-600 mb-4">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">Breathing Exercise</h2>
+      <p className="text-gray-600 dark:text-gray-300 mb-4">
         Box breathing: in for 4, hold for 4, out for 4, hold for 4. Today: {todayMinutes} minute
         {todayMinutes === 1 ? '' : 's'}.
       </p>
 
       <div className="flex justify-center items-center h-56">
         <div
-          className="w-48 h-48 rounded-full bg-sky-200 flex items-center justify-center transition-transform ease-in-out motion-reduce:transition-none"
+          className="w-48 h-48 rounded-full bg-sky-200 dark:bg-sky-900 flex items-center justify-center transition-transform ease-in-out motion-reduce:transition-none"
           style={{ transform: `scale(${expanded ? 1 : 0.6})`, transitionDuration: `${PHASE_SECONDS}s` }}
         >
           <div className="text-center" aria-live="polite">
-            <p className="text-lg font-semibold text-sky-900">{running ? PHASES[phase] : 'Ready'}</p>
+            <p className="text-lg font-semibold text-sky-900 dark:text-sky-100">{running ? PHASES[phase] : 'Ready'}</p>
             {running && (
-              <p className="text-3xl font-light text-sky-800">{PHASE_SECONDS - (elapsed % PHASE_SECONDS)}</p>
+              <p className="text-3xl font-light text-sky-800 dark:text-sky-200">{PHASE_SECONDS - (elapsed % PHASE_SECONDS)}</p>
             )}
           </div>
         </div>
@@ -68,7 +68,7 @@ function BreathingExercise() {
 
       {running ? (
         <div className="text-center">
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
             {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left
           </p>
           <button
@@ -77,20 +77,20 @@ function BreathingExercise() {
               setElapsed(0)
               setMessage('Session stopped. Finish a full session to log it.')
             }}
-            className="px-6 py-2 rounded-lg font-medium bg-gray-200 text-gray-700 hover:bg-gray-300"
+            className="px-6 py-2 rounded-lg font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-500"
           >
             Stop
           </button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <div className="flex rounded-lg bg-gray-100 p-1 text-sm" role="group" aria-label="Session length">
+          <div className="flex rounded-lg bg-gray-100 dark:bg-gray-700 p-1 text-sm" role="group" aria-label="Session length">
             {SESSION_MINUTES.map((option) => (
               <button
                 key={option}
                 onClick={() => setMinutes(option)}
                 aria-pressed={minutes === option}
-                className={`px-3 py-1 rounded-md ${minutes === option ? 'bg-white shadow text-indigo-700' : 'text-gray-600'}`}
+                className={`px-3 py-1 rounded-md ${minutes === option ? 'bg-white dark:bg-gray-800 shadow text-indigo-700 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300'}`}
               >
                 {option} min
               </button>
@@ -108,7 +108,7 @@ function BreathingExercise() {
         </div>
       )}
 
-      {message && <p className="text-sm text-center text-gray-600 mt-3">{message}</p>}
+      {message && <p className="text-sm text-center text-gray-600 dark:text-gray-300 mt-3">{message}</p>}
     </div>
   )
 }

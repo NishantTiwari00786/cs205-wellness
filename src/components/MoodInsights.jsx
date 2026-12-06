@@ -29,7 +29,7 @@ function MoodInsights() {
         date.setDate(start.getDate() + w * 7 + d)
         const moods = moodsByDay[formatDate(date)]
         const avg = moods && moods.reduce((a, b) => a + b, 0) / moods.length
-        let color = 'bg-gray-100'
+        let color = 'bg-gray-100 dark:bg-gray-700'
         if (date > today) color = 'invisible'
         else if (avg) color = MOOD_COLORS[Math.round(avg) - 1]
         week.push({ date, avg, color })
@@ -72,8 +72,8 @@ function MoodInsights() {
   }, [moodEntries])
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6 lg:col-span-2">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-4">Mood Insights</h2>
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 lg:col-span-2">
+      <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Mood Insights</h2>
 
       <div className="flex flex-col md:flex-row gap-8">
         <div className="grid grid-cols-2 gap-4 md:w-1/2 content-start">
@@ -85,7 +85,7 @@ function MoodInsights() {
 
         <div>
           <div className="flex gap-1 overflow-x-auto">
-            <div className="flex flex-col gap-1 mr-1 text-xs text-gray-500">
+            <div className="flex flex-col gap-1 mr-1 text-xs text-gray-500 dark:text-gray-400">
               {DAY_NAMES.map((name) => (
                 <div key={name} className="h-6 leading-6">{name.slice(0, 3)}</div>
               ))}
@@ -103,13 +103,13 @@ function MoodInsights() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 mt-3 text-xs text-gray-500">
+          <div className="flex items-center gap-1 mt-3 text-xs text-gray-500 dark:text-gray-400">
             <span className="mr-1">Low</span>
             {MOOD_COLORS.map((color) => (
               <div key={color} className={`w-3 h-3 rounded-sm ${color}`} />
             ))}
             <span className="ml-1">High</span>
-            <span className="ml-4 w-3 h-3 rounded-sm bg-gray-100" />
+            <span className="ml-4 w-3 h-3 rounded-sm bg-gray-100 dark:bg-gray-700" />
             <span>No entries</span>
           </div>
         </div>
@@ -120,9 +120,9 @@ function MoodInsights() {
 
 function Stat({ label, value }) {
   return (
-    <div className="bg-indigo-50 rounded-lg p-3">
-      <p className="text-xs text-gray-600">{label}</p>
-      <p className="text-xl font-semibold text-indigo-700">{value}</p>
+    <div className="bg-indigo-50 dark:bg-indigo-950/40 rounded-lg p-3">
+      <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
+      <p className="text-xl font-semibold text-indigo-700 dark:text-indigo-300">{value}</p>
     </div>
   )
 }
