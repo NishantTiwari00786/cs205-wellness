@@ -1,274 +1,123 @@
-# CS205 Final Project (Fall 2026): AI-Assisted Feature Development
+# Wellness Tracker
 
-## Overview
+Track your mood, sleep, water, steps, medications and mindfulness, and see what actually affects how you feel.
+Runs in the browser and as an iOS app. All data stays on your device.
 
-For this final project, you will use **AI coding agents** to extend a simple Mood Tracking web application into a more full-featured health and wellness platform. The base app lets users log their mood on a 1-5 scale, view daily/weekly graphs, and import/export data as JSON.
+**Live demo:** https://cs205-wellness.vercel.app/ (open the **Data** tab and click **Load Sample Data** to explore with 90 days of data)
 
-Your job is to **leverage AI tools to plan, build, and ship new features** on top of this codebase. This project is less about writing every line by hand and more about learning to effectively collaborate with AI to produce quality software quickly.
+Built for UCR CS205 (Fall 2026) on top of the [course base repo](https://github.com/FYYFU/UCR-F26-CS205-Project-Base).
+How I used AI tools is documented in [AI_USAGE.md](AI_USAGE.md).
 
----
+## Features
 
-## Table of Contents
-- [Submission Guidelines](#submission-guidelines)
-- [Getting Started](#getting-started)
-- [Base App Overview](#base-app-overview)
-- [Project Structure](#project-structure)
-- [Feature Suggestions](#feature-suggestions)
-- [Grading Rubric](#grading-rubric)
-- [AI Agent Shortcomings (Read This!)](#ai-agent-shortcomings-read-this)
-- [AI Coding Agents (Free for Students)](#ai-coding-agents-free-for-students)
+### Today: log everything in one place
+- **Mood** check-ins (1–5) with optional notes
+- **Sleep, water and steps** with daily goals, progress bars, goal streaks and 7-day charts
+- **Medications and vitamins:** add your own, tick off today's dose, see 30-day adherence
+- **Guided box breathing** (1–5 minutes) that logs mindfulness minutes when a session finishes
 
+### Insights: what affects your mood
+- **Mood factors:** Pearson correlation between mood and each daily habit, with a same-day / next-day
+  toggle (does a good night's sleep help today or tomorrow?), goal-met vs. below-goal comparison and a
+  scatter plot
+- **What your notes say:** words that come up on better and tougher days, each shown with a typical note
+- **Weekly report card:** the last 7 days vs. the 7 before for every tracker
+- **Mood calendar heatmap**, streaks, best and worst weekday, 30-day trend with a 7-day rolling average
 
----
-## Submission Guidelines
+### Data and privacy
+- No accounts and no server: data is saved in the browser (or in the phone app) and never leaves the device
+- **Export / import** as JSON. On iPhone, export opens the share sheet (Save to Files, AirDrop, Mail)
+- Every import is validated: invalid entries are skipped and reported, and old-format files are migrated
+- Optional auto-save to a file in Chrome and Edge on desktop
 
-1. **Code**: Push your final code to a GitHub repository and add [@FYYFU](https://github.com/FYYFU) as a collaborator
-2. **AI Usage Summary**: Include a brief section in your repo (e.g., `AI_USAGE.md`) describing:
-   - Which AI tools did you use?
-   - How they helped (planning, coding, debugging, etc.)
-   - Any limitations or issues you ran into
-3. **In-Person Presentation**: Prepare a short presentation with a live demo of your features.
-4. **Deadline**: See the course syllabus for the due date
+### Everywhere
+- **Dark mode** that follows the system setting, with a manual toggle that's remembered
+- **iOS app** with its own icon, splash screen and safe-area handling for the notch and Dynamic Island
 
----
+## Run the web app
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- npm or yarn
-- An AI coding agent (see [AI Coding Agents](#ai-coding-agents-free-for-students))
-
-### Installation
+Requires **Node.js 24 or newer** (the Capacitor CLI needs it; the web app alone runs on Node 22.12+).
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the development server
-npm run dev
+npm run dev        # development server at http://localhost:5173
+npm run build      # production build into dist/
+npm run preview    # serve the production build locally
 ```
 
-Open your browser to `http://localhost:5173`.
+Pushing to `main` redeploys the live site on Vercel automatically.
 
-### Building for Production
+## Run the iOS app
+
+Requires a Mac with Apple silicon and **Xcode 27 or newer** (needed by Capacitor 9). The app is a
+[Capacitor](https://capacitorjs.com/) project in `ios/` that bundles the built web app, so it works offline.
 
 ```bash
 npm run build
+npx cap sync ios        # copy dist/ and plugins into the iOS project
+npx cap run ios         # pick a simulator or a connected iPhone
 ```
 
-The built files will be in the `dist` directory.
+To install on your own iPhone: open the project with `npx cap open ios`, select **App → Signing &
+Capabilities**, choose your Apple ID's **Personal Team**, turn on **Developer Mode** on the phone, then run.
+Apps signed with a free Apple ID expire after 7 days and need reinstalling.
 
----
+**Native features used:** `@capacitor/share` and `@capacitor/filesystem` for exporting through the share
+sheet, and `@capacitor/status-bar` so the status bar matches the app's theme. The website keeps the normal
+browser download.
 
-## Base App Overview
+**App icon and splash screens** are generated from the SVGs in `assets/`:
 
-The starter app is a **Mood Tracking** web app with the following features:
+```bash
+npx @capacitor/assets@4.0.0 generate --ios
+```
 
-- **Mood Logging** - Record mood on a 1-5 scale with automatic timestamps
-- **Daily Graph** - Line chart of mood entries throughout the current day
-- **Weekly Graph** - Bar chart of average daily mood over the last 7 days
-- **History View** - All-time mood entries organized by date
-- **Data Management** - Export/import mood data as JSON files
-- **Local Persistence** - Data saved to browser localStorage (no backend)
-
-### Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| UI Framework | React 18 |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Charts | Recharts |
-| Storage | Browser localStorage |
-
----
-
-## Project Structure
+## Project structure
 
 ```
 src/
-├── modules/                      # Feature modules
-│   └── MoodTracker.jsx           # Mood tracking input and display
-├── components/                   # Reusable UI components
-│   ├── DailyGraph.jsx            # Daily analytics chart
-│   ├── WeeklyGraph.jsx           # Weekly analytics chart
-│   ├── HistoryView.jsx           # All-time history view
-│   └── FileManager.jsx           # Data import/export UI
-├── context/                      # State management
-│   └── HealthDataContext.jsx     # Central data store (React Context)
-├── utils/                        # Helper functions
-│   ├── helpers.js                # Date/time utilities
-│   ├── storage.js                # localStorage operations
-│   └── fileOperations.js         # File import/export logic
-├── App.jsx                       # Main app with tab navigation
-├── main.jsx                      # Entry point
-└── index.css                     # Global styles
+  config/trackers.js         every tracker's label, unit, limits, goal and input type
+  context/HealthDataContext  app state: entries, medications, saving, import/export
+  utils/storage.js           versioned save format, migration, and validation of imported data
+  utils/sampleData.js        90 days of realistic sample data
+  utils/theme.js             dark mode (system setting, saved choice, phone status bar)
+  modules/                   input cards: mood, daily trackers, medications, breathing
+  components/                charts, insights, history, data management
+assets/                      source SVGs for the app icon and splash screens
+ios/                         native iOS project generated by Capacitor
+example-data.json            an old-format export from the base app (imports through migration)
+test-data/                   an import file with invalid and malicious entries, for testing validation
 ```
 
-### Data Format
+## Data format
+
+Every measurement is one entry; trackers differ only by `type`:
 
 ```json
 {
-  "moodEntries": [
-    {
-      "id": 1705320000000,
-      "mood": 4,
-      "timestamp": "2024-01-15T12:00:00.000Z",
-      "time": "12:00 PM",
-      "date": "1/15/2024"
-    }
+  "version": 2,
+  "entries": [
+    { "id": 1, "type": "mood", "value": 4, "timestamp": "2026-01-15T12:00:00.000Z", "note": "optional" },
+    { "id": 2, "type": "sleep", "value": 7.5, "timestamp": "2026-01-15T07:30:00.000Z" },
+    { "id": 3, "type": "medication", "value": 1, "medicationId": 10, "timestamp": "2026-01-15T08:00:00.000Z" }
+  ],
+  "medications": [
+    { "id": 10, "name": "Vitamin D", "dose": "1000 IU", "addedAt": "2026-01-01T00:00:00.000Z" }
   ]
 }
 ```
----
 
-## Feature Suggestions
+Sleep, water and steps are **daily** trackers (logging again replaces today's value); mood, medication
+and mindfulness record separate events. Adding a daily tracker takes one entry in `src/config/trackers.js`
+and one `<DailyTracker type="..." />` line in `App.jsx`; history, mood factors and the weekly report pick it
+up automatically.
 
-The base app is intentionally minimal. Here are some ideas to get you started, organized by category. You are **not limited to this list** - creative and original features are encouraged.
+## Security notes
 
-### New Trackers
-
-Extend beyond mood tracking into a broader health/wellness platform:
-
-- **Sleep Tracker** - Log hours slept, sleep quality, bedtime/wake time
-- **Water Intake** - Track daily water consumption with goal setting
-- **Exercise Log** - Record workouts, duration, calories burned
-- **Meal/Nutrition Tracker** - Log meals, calorie counting
-- **Medication Reminders** - Track medications and dosage schedules
-- **Journal/Notes** - Free-form text entries attached to mood logs
-
-### Better Analytics
-
-- **Monthly/yearly trend charts** with date range selectors
-- **Correlation analysis** - e.g., does sleep affect mood?
-- **Streaks and goals** - track consistency and daily goals
-- **Statistics dashboard** - averages, best/worst days, patterns
-- **Mood calendar heatmap** - GitHub-style contribution grid for mood
-
-### User Experience
-
-- **Dark mode** toggle
-- **Custom themes** and color schemes
-- **Onboarding flow** for new users
-- **Responsive mobile design** improvements
-- **Accessibility improvements** (screen reader support, keyboard navigation)
-- **Notifications/reminders** to log mood at set times
-- **Multi-language support** (i18n)
-
-### Backend and Data
-
-- **User authentication** - login/signup with email or OAuth
-- **Cloud database** - store data server-side (Firebase, Supabase, etc.)
-- **Multi-device sync** - access data from any device
-- **Data encryption** - protect sensitive health data
-- **REST API** - build a proper backend with Express, FastAPI, etc.
-- **Social features** - share mood summaries, group challenges
-
----
-
-## Grading Rubric
-
-| Category | Weight | Description |
-|----------|--------|-------------|
-| **Feature Depth** | 30% | How well-built and polished are your features? Do they handle edge cases? Are they fully functional end-to-end? |
-| **Feature Breadth** | 25% | How many meaningful features did you add? Quantity matters, but only if the features work. |
-| **Presentation & Demo** | 20% | Clear explanation of what you built, live demo, and discussion of your development process with AI agents. |
-| **Code Quality & Security** | 15% | Clean, readable code. Proper input validation. No obvious security vulnerabilities (XSS, injection, exposed secrets, etc.). |
-| **AI Tool Usage** | 10% | Demonstrated effective use of AI coding agents. Briefly document which tools you used and how they helped. |
-
-### Bonus Points
-
-| Bonus | Points | Description |
-|-------|--------|-------------|
-| **Mobile App (Android)** | +10% | Ship a working Android app using React Native, Capacitor, or similar |
-| **Mobile App (iOS)** | +10% | Ship a working iOS app using React Native, Capacitor, or similar |
-| **Deployed/Hosted** | +5% | App is live and accessible via a public URL (Vercel, Netlify, etc.) |
-
----
-
-## AI Agent Shortcomings (Read This!)
-
-AI coding agents are powerful, but they have known problems. **Part of your job is to review and fix the code they generate.** Submitting AI-generated code with these issues will result in point deductions.
-
-### Verbose / Over-Engineered Code
-
-AI agents tend to over-abstract and over-engineer. They'll create unnecessary helper functions, add layers of indirection, and write 50 lines where 10 would do. They also love adding unsolicited comments, docstrings, and type annotations to code that doesn't need them.
-
-**Your responsibility**: Keep code simple and concise. If a helper function is only used once, inline it. Remove unnecessary abstractions. Don't let the agent turn a simple feature into an enterprise architecture.
-
-### Excessive Defensive Programming
-
-Agents add try/catch blocks, null checks, fallback values, and error handling for scenarios that will never happen. They validate inputs that are already guaranteed by the framework. They hide errors by initializing variables with an empty list.
-
-**Your responsibility**: Only validate at system boundaries (user input, external APIs). Trust internal code and framework guarantees. Remove unnecessary error handling that obscures the actual logic.
-
-### Destructive Actions / Deleting Your Code
-
-AI agents can and will occasionally **delete or overwrite your existing code** while making changes. They may remove files, replace working implementations, or break features that were already complete. This can be devastating if you don't have a recent commit to fall back on.
-
-**Your responsibility**: **Commit early and commit often.** Make small, frequent git commits so you can always roll back. Before letting an agent make large changes, commit your current working state. Review diffs carefully before accepting changes.
-
-### Outdated Package Knowledge
-
-AI models have training data cutoffs. They may suggest deprecated APIs, old package versions, or patterns that are no longer best practice. They might install packages that have been renamed, abandoned, or have known vulnerabilities.
-
-**Your responsibility**: Check that packages and APIs are current. Verify suggestions against official documentation. Run `npm audit` periodically to catch vulnerability issues.
-
-### Leaking API Keys and Secrets
-
-If you integrate third-party services (Firebase, OpenAI, etc.), AI agents will often **hardcode API keys directly into your source code**. If you push this to a public GitHub repo, your keys are now exposed to the entire internet.
-
-**Your responsibility**: Never commit API keys or secrets to your repository. Use environment variables (`.env` files) and add `.env` to your `.gitignore`. If you accidentally push a key, **revoke it immediately** and generate a new one.
-
-> **Bottom line**: AI agents are your collaborator, not your replacement. You are expected to **review, clean up, and take ownership** of all code in your submission. "The AI wrote it" is not an excuse for bad code.
-
----
-
-## AI Coding Agents (Free for Students)
-
-A major part of this project is learning to use AI coding agents effectively. The following tools are **free for students** with a `.edu` email address:
-
-### Cursor
-
-- **Website**: [cursor.com](https://cursor.com)
-- **What it is**: An AI-powered code editor (fork of VS Code) with built-in chat, autocomplete, and multi-file editing
-- **Free for students**: Sign up with your `.edu` email for a free Pro subscription through GitHub Education
-- **Best for**: Inline code generation, refactoring, and codebase-wide edits
-
-### GitHub Copilot
-
-- **Website**: [github.com/features/copilot](https://github.com/features/copilot)
-- **What it is**: AI pair programmer that integrates into VS Code, JetBrains, and other editors
-- **Free for students**: Free through the [GitHub Student Developer Pack](https://education.github.com/pack) with your `.edu` email
-- **Best for**: Code autocomplete, inline suggestions, and quick boilerplate generation
-
-### Google Gemini
-
-- **Website**: [gemini.google.com](https://gemini.google.com)
-- **What it is**: Google's AI assistant with code generation, explanation, and debugging capabilities
-- **Free for students**: Google Workspace for Education provides access with your `.edu` email. Gemini Code Assist is also available free in VS Code and JetBrains.
-- **Best for**: Code generation from descriptions, debugging help, and explaining unfamiliar code
-
-### Claude / Claude Code
-
-- **Website**: [claude.ai](https://claude.ai)
-- **What it is**: Anthropic's AI assistant with strong coding capabilities. Claude Code is a CLI-based coding agent.
-- **Best for**: Complex multi-step tasks, code review, and architectural planning
-
-### Other Tools
-
-- **Windsurf** - AI-powered editor similar to Cursor
-- **Cline / Roo Code** - Open-source AI coding agents for VS Code
-- **ChatGPT** - OpenAI's general purpose assistant with code capabilities
-- **v0.dev** - AI UI component generator by Vercel (great for React/Tailwind)
-
-> **Tip**: You don't have to pick just one. Many developers use multiple AI tools together - for example, Cursor for writing code and Claude for planning architecture.
-
----
-
-
-## License
-
-This project is for educational purposes as part of UCR CS205 (Fall 2026).
+- Imported data goes through a single validation step (`parseData` in `src/utils/storage.js`): unknown
+  types, out-of-range values, bad timestamps, over-long notes and medication entries pointing at unknown
+  medications are all rejected. React escapes all user text when rendering.
+- No API keys or secrets; there is no backend.
+- `package.json` overrides `tar` to `^8.1.3` because the Capacitor CLI still depends on a vulnerable
+  `tar@7`. The CLI only uses `tar.extract()`, which is unchanged in v8. Remove the override once
+  Capacitor updates its range.

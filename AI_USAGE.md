@@ -31,7 +31,7 @@
 | Starter app opened a file picker on load, which browsers block (`SecurityError`) | DevTools console | Removed the startup call |
 | Over-engineered code: single-use helpers, a double sort, a shadowed variable | Code review against the README rules | Inlined helpers, removed the extra sort, renamed the variable |
 | Files written to the wrong path (`tracker.js` vs `trackers.js`, a duplicate `MoodTrend.jsx`) | Build errors; per-file counts from a script | Fixed paths; confirmed the duplicate was unused before deleting it |
-| Capacitor CLI pulled in a vulnerable `tar@7` that `npm audit fix` couldn't fix | `npm audit` | npm override to `tar@^8.1.3`, after checking the CLI only uses `extract()`; verified with a fresh `cap add` |
+| Capacitor CLI pulled in a vulnerable `tar@7` that `npm audit fix` couldn't fix | `npm audit` | npm override to `tar@^8.1.3`, after checking the CLI only uses `extract()`; verified with a fresh `cap add ios` |
 
 ## How it helped
 
