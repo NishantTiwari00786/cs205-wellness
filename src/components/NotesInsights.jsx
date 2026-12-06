@@ -4,7 +4,7 @@ import { average } from '../utils/helpers'
 
 const MIN_MENTIONS = 3
 const SHOWN = 3
-const IGNORED_WORDS = new Set(['the', 'and', 'but', 'with', 'for', 'was', 'had', 'day', 'today', 'very', 'really', 'got', 'just'])
+const IGNORED_WORDS = new Set(['the', 'and', 'but', 'with', 'for', 'was', 'had', 'day', 'today', 'very', 'really', 'got', 'just', 'lots', 'much', 'many', 'bit', 'felt', 'feeling', 'pretty', 'kind', 'too', 'out', 'this'])
 
 function NotesInsights() {
   const moodEntries = useEntries('mood')

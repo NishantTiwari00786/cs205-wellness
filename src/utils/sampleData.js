@@ -4,7 +4,7 @@ const NOTES = {
   1: ['Rough day, barely slept', 'Everything went wrong today'],
   2: ['Midterm stress', 'Long day at work', 'Skipped the gym, feeling sluggish'],
   3: ['Normal day', 'Lots of meetings', 'Tired but okay'],
-  4: ['Good workout this morning', 'Productive study session', 'Caught up with friends'],
+  4: ['Good workout this morning', 'Productive study session', 'Dinner with friends'],
   5: ['Great day with family', 'Aced my exam!', 'Weekend hike'],
 }
 const MEDICATIONS = [
