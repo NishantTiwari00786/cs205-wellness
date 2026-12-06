@@ -42,7 +42,9 @@ function HistoryView() {
                       <span className="font-medium text-gray-800">
                         {entry.type === 'medication'
                           ? `Took ${medicationNames[entry.medicationId]}`
-                          : `${TRACKERS[entry.type].label}: ${entry.value.toLocaleString()} ${TRACKERS[entry.type].unit}`.trim()}
+                          : `${TRACKERS[entry.type].label}: ${entry.value.toLocaleString()} ${
+                              entry.value === 1 ? TRACKERS[entry.type].unitOne ?? '' : TRACKERS[entry.type].unit
+                            }`.trim()}
                       </span>
                       <span className="text-gray-500 text-sm ml-2">• {formatTime(entry.timestamp)}</span>
                       {entry.note && <p className="text-sm text-gray-600 italic mt-1">{entry.note}</p>}

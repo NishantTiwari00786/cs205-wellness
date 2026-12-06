@@ -51,6 +51,8 @@ export function generateSampleData() {
     medications.forEach((med, i) => {
       if (Math.random() < MEDICATIONS[i].takenRate) add({ type: 'medication', value: 1, medicationId: med.id }, at(8))
     })
+    const meditated = Math.random() < 0.4
+    if (meditated) add({ type: 'mindfulness', value: pick([1, 2, 3, 5]) }, at(20))
 
     // Activity lifts mood on the same day and, a little, the next day.
     const expectedMood =
@@ -59,7 +61,8 @@ export function generateSampleData() {
       0.4 * (sleep - 7) +
       0.05 * (water - 7) +
       0.00008 * (steps - 7500) +
-      0.00006 * (previousSteps - 7500)
+      0.00006 * (previousSteps - 7500) +
+      (meditated ? 0.15 : 0)
     previousSteps = steps
     const checkIns = 1 + Math.floor(Math.random() * 3)
     for (let i = 0; i < checkIns; i++) {

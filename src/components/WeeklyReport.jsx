@@ -21,8 +21,8 @@ function WeeklyReport() {
     return Object.keys(TRACKERS).map((type) => {
       const [current, previous] = [0, 1].map((weeksAgo) => {
         const values = valuesFor(type, weeksAgo)
-        // Medication counts doses taken; everything else is an average.
-        if (type === 'medication') return values.length
+        // Daily trackers and mood are averaged; event trackers like medication are totaled.
+        if (type !== 'mood' && !TRACKERS[type].daily) return values.reduce((sum, v) => sum + v, 0)
         return values.length ? average(values) : null
       })
       return { type, current, previous }
@@ -47,7 +47,7 @@ function WeeklyReport() {
             return (
               <tr key={type} className="border-b border-gray-100 last:border-b-0">
                 <td className="py-2 text-gray-800">
-                  {type === 'medication' ? 'Medication doses' : TRACKERS[type].label}
+                  {TRACKERS[type].reportLabel ?? TRACKERS[type].label}
                 </td>
                 <td className="py-2 text-right font-medium text-gray-800">
                   {current === null ? '—' : formatNumber(current)}

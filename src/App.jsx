@@ -3,6 +3,7 @@ import { HealthDataProvider } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
 import DailyTracker from './modules/DailyTracker'
 import MedicationTracker from './modules/MedicationTracker'
+import BreathingExercise from './modules/BreathingExercise'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
@@ -61,6 +62,7 @@ function App() {
               <DailyTracker type="water" />
               <DailyTracker type="steps" />
               <MedicationTracker />
+              <BreathingExercise />
             </div>
           )}
 
