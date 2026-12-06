@@ -28,6 +28,9 @@ function App() {
   return (
     <HealthDataProvider>
       <div className="min-h-screen pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] bg-linear-to-br from-blue-50 dark:from-gray-900 to-indigo-100 dark:to-gray-950">
+        {/* On phones, a see-through bar behind the clock and battery, so content scrolling under them stays readable.
+            In a normal browser the safe-area inset is 0, so the bar has no height. */}
+        <div className="fixed inset-x-0 top-0 z-10 h-[env(safe-area-inset-top)] bg-blue-50/80 dark:bg-gray-900/80 backdrop-blur" />
         <div className="container mx-auto px-4 py-8 max-w-7xl">
           <header className="mb-8 flex items-start justify-between gap-4">
             <div>
