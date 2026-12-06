@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useHealthData } from '../context/HealthDataContext'
-import { getTodayFormatted } from '../utils/helpers'
+import { useHealthData, useEntries } from '../context/HealthDataContext'
+import { formatDate, formatTime } from '../utils/helpers'
 
 const MOOD_LABELS = {
   1: 'Very Low',
@@ -11,33 +11,27 @@ const MOOD_LABELS = {
 }
 
 function MoodTracker() {
-  const { moodEntries, addMoodEntry, deleteMoodEntry } = useHealthData()
+  const { addEntry, deleteEntry } = useHealthData()
+  const moodEntries = useEntries('mood')
   const [selectedMood, setSelectedMood] = useState(null)
-
-  const handleSelectMood = (mood) => {
-    setSelectedMood(mood)
-  }
+  const [note, setNote] = useState('')
 
   const handleSubmit = () => {
     if (!selectedMood) return
 
-    const now = new Date()
-
-    const newEntry = {
+    addEntry({
       id: Date.now(),
-      mood: selectedMood,
-      timestamp: now.toISOString(),
-      date: getTodayFormatted(),
-      time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-    }
-
-    addMoodEntry(newEntry)
+      type: 'mood',
+      value: selectedMood,
+      timestamp: new Date().toISOString(),
+      note: note.trim(),
+    })
     setSelectedMood(null)
+    setNote('')
   }
 
-  const latestEntry = moodEntries.length > 0
-    ? [...moodEntries].sort((a, b) => b.id - a.id)[0]
-    : null
+  const newestFirst = [...moodEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+  const latestEntry = newestFirst[0]
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
@@ -52,7 +46,7 @@ function MoodTracker() {
         {[1, 2, 3, 4, 5].map((mood) => (
           <button
             key={mood}
-            onClick={() => handleSelectMood(mood)}
+            onClick={() => setSelectedMood(mood)}
             className={`flex-1 py-3 rounded-lg font-semibold border transition-colors ${
               selectedMood === mood
                 ? 'bg-indigo-600 text-white border-indigo-600'
@@ -71,6 +65,15 @@ function MoodTracker() {
         ))}
       </div>
 
+      <input
+        type="text"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        maxLength={140}
+        placeholder="Add a note (optional): what's on your mind?"
+        className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+      />
+
       <button
         onClick={handleSubmit}
         disabled={!selectedMood}
@@ -87,48 +90,47 @@ function MoodTracker() {
         <div className="mb-6 p-4 bg-indigo-50 rounded-lg">
           <p className="text-sm text-gray-600 mb-1">Last recorded mood:</p>
           <p className="text-lg font-semibold text-indigo-700">
-            {latestEntry.mood} – {MOOD_LABELS[latestEntry.mood] || 'Mood'}
+            {latestEntry.value} – {MOOD_LABELS[latestEntry.value]}
           </p>
           <p className="text-xs text-gray-500 mt-1">
-            {latestEntry.date} at {latestEntry.time}
+            {formatDate(latestEntry.timestamp)} at {formatTime(latestEntry.timestamp)}
           </p>
         </div>
       )}
 
       <div className="space-y-2 max-h-64 overflow-y-auto">
-        {moodEntries.length === 0 ? (
+        {newestFirst.length === 0 ? (
           <p className="text-gray-500 text-center py-4">
             No moods logged yet. Choose how you feel to get started.
           </p>
         ) : (
-          [...moodEntries]
-            .sort((a, b) => b.id - a.id)
-            .map((entry) => (
-              <div
-                key={entry.id}
-                className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div>
-                  <span className="font-medium text-gray-800">
-                    {entry.mood} – {MOOD_LABELS[entry.mood] || 'Mood'}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-2">
-                    • {entry.date} at {entry.time}
-                  </span>
-                </div>
-                <button
-                  onClick={() => {
-                    if (window.confirm('Delete this mood entry?')) {
-                      deleteMoodEntry(entry.id)
-                    }
-                  }}
-                  className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded-sm hover:bg-red-50 transition-colors"
-                  title="Delete this entry"
-                >
-                  Delete
-                </button>
+          newestFirst.map((entry) => (
+            <div
+              key={entry.id}
+              className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            >
+              <div>
+                <span className="font-medium text-gray-800">
+                  {entry.value} – {MOOD_LABELS[entry.value]}
+                </span>
+                <span className="text-gray-500 text-sm ml-2">
+                  • {formatDate(entry.timestamp)} at {formatTime(entry.timestamp)}
+                </span>
+                {entry.note && <p className="text-sm text-gray-600 italic mt-1">{entry.note}</p>}
               </div>
-            ))
+              <button
+                onClick={() => {
+                  if (window.confirm('Delete this mood entry?')) {
+                    deleteEntry(entry.id)
+                  }
+                }}
+                className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded-sm hover:bg-red-50 transition-colors"
+                title="Delete this entry"
+              >
+                Delete
+              </button>
+            </div>
+          ))
         )}
       </div>
     </div>
@@ -136,4 +138,3 @@ function MoodTracker() {
 }
 
 export default MoodTracker
-

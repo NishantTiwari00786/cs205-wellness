@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { useHealthData } from '../context/HealthDataContext'
+import { useEntries } from '../context/HealthDataContext'
+import { formatDate } from '../utils/helpers'
 
 function WeeklyGraph() {
-  const { moodEntries } = useHealthData()
+  const moodEntries = useEntries('mood')
 
   const weeklyData = useMemo(() => {
     const days = []
@@ -12,18 +13,16 @@ function WeeklyGraph() {
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today)
       date.setDate(date.getDate() - i)
-      const dateStr = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
+      const dateStr = formatDate(date)
       const dayName = date.toLocaleDateString('en-US', { weekday: 'short' })
 
-      const dayMoods = moodEntries.filter(entry => entry.date === dateStr)
-      const avgMood =
-        dayMoods.length === 0
-          ? 0
-          : dayMoods.reduce((sum, entry) => sum + entry.mood, 0) / dayMoods.length
-
+      const dayMoods = moodEntries.filter((entry) => formatDate(entry.timestamp) === dateStr)
       days.push({
         day: dayName,
-        averageMood: Number(avgMood.toFixed(2)),
+        // No entries means no bar, not a mood of 0.
+        averageMood: dayMoods.length
+          ? Number((dayMoods.reduce((sum, entry) => sum + entry.value, 0) / dayMoods.length).toFixed(2))
+          : null,
       })
     }
 
@@ -37,7 +36,7 @@ function WeeklyGraph() {
         <BarChart data={weeklyData}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="day" />
-          <YAxis domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} />
+          <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} />
           <Tooltip />
           <Bar dataKey="averageMood" fill="#6366f1" name="Average Mood (1–5)" />
         </BarChart>

@@ -6,6 +6,7 @@ import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 import MoodInsights from './components/MoodInsights' // NEW
+import MoodTrend from './components/MoodTrend'
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -65,6 +66,7 @@ function App() {
                 <MoodTracker />
                 <DailyGraph />
                 <WeeklyGraph />
+                <MoodTrend />
               </div>
             </div>
           )}

@@ -1,20 +1,20 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { loadData, saveData } from '../utils/storage'
+import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
+import { loadEntries, saveEntries, parseData } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
-  const [moodEntries, setMoodEntries] = useState(() => loadData().moodEntries)
+  const [entries, setEntries] = useState(loadEntries)
   const [fileHandle, setFileHandle] = useState(null)
   const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
   const fileHandleRef = useRef(null)
 
   // Auto-save to localStorage and file when data changes
   useEffect(() => {
-    saveData(moodEntries)
+    saveEntries(entries)
     saveToFile()
-  }, [moodEntries])
+  }, [entries])
 
   async function saveToFile() {
     const handle = fileHandleRef.current
@@ -22,10 +22,11 @@ export function HealthDataProvider({ children }) {
 
     setFileStatus('saving')
     const success = await writeFile(handle, {
-      moodEntries,
+      version: 2,
+      entries,
       lastSaved: new Date().toISOString()
     })
-    
+
     if (success) {
       setFileStatus('saved')
       setTimeout(() => setFileStatus('none'), 2000)
@@ -51,60 +52,52 @@ export function HealthDataProvider({ children }) {
     if (handle) {
       fileHandleRef.current = handle
       setFileHandle(handle)
-      
-      const data = await readFile(handle)
-      if (data?.moodEntries) {
-        setMoodEntries(data.moodEntries)
-        saveData(data.moodEntries)
+
+      const result = parseData(await readFile(handle))
+      if (result) {
+        setEntries(result.entries)
         return true
       }
     }
     return false
   }
 
-  const addMoodEntry = (entry) => {
-    setMoodEntries([...moodEntries, entry])
+  // Functional updates read the latest state, so rapid successive calls never lose entries.
+  const addEntry = (entry) => {
+    setEntries((prev) => [...prev, entry])
   }
 
-  const deleteMoodEntry = (id) => {
-    setMoodEntries(moodEntries.filter(entry => entry.id !== id))
+  const deleteEntry = (id) => {
+    setEntries((prev) => prev.filter((entry) => entry.id !== id))
   }
 
-  const setAllData = (moodEntries) => {
-    setMoodEntries(moodEntries)
+  const clearEntries = () => {
+    setEntries([])
   }
 
   const exportData = () => {
-    const data = {
-      moodEntries,
-      exportedAt: new Date().toISOString(),
-    }
-    return JSON.stringify(data, null, 2)
+    return JSON.stringify({ version: 2, entries, exportedAt: new Date().toISOString() }, null, 2)
   }
 
   const importData = (jsonString) => {
     try {
-      const data = JSON.parse(jsonString)
-      if (data.moodEntries && Array.isArray(data.moodEntries)) {
-        setAllData(data.moodEntries)
-        return true
-      }
-      return false
-    } catch (error) {
-      console.error('Error importing data:', error)
-      return false
+      const result = parseData(JSON.parse(jsonString))
+      if (result) setEntries(result.entries)
+      return result
+    } catch {
+      return null
     }
   }
 
   return (
     <HealthDataContext.Provider
       value={{
-        moodEntries,
-        addMoodEntry,
-        deleteMoodEntry,
+        entries,
+        addEntry,
+        deleteEntry,
+        clearEntries,
         exportData,
         importData,
-        setAllData,
         setupFileHandle,
         loadFromFile,
         fileHandle,
@@ -122,4 +115,9 @@ export function useHealthData() {
     throw new Error('useHealthData must be used within HealthDataProvider')
   }
   return context
+}
+
+export function useEntries(type) {
+  const { entries } = useHealthData()
+  return useMemo(() => entries.filter((entry) => entry.type === type), [entries, type])
 }

@@ -1,38 +1,19 @@
 import { useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { useHealthData } from '../context/HealthDataContext'
-import { getTodayFormatted } from '../utils/helpers'
+import { useEntries } from '../context/HealthDataContext'
+import { formatDate, formatTime } from '../utils/helpers'
 
 function DailyGraph() {
-  const { moodEntries } = useHealthData()
+  const moodEntries = useEntries('mood')
+  const todayStr = formatDate(new Date())
 
   const dailyData = useMemo(() => {
-    const todayStr = getTodayFormatted()
+    return moodEntries
+      .filter((entry) => formatDate(entry.timestamp) === todayStr)
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+      .map((entry) => ({ time: formatTime(entry.timestamp), mood: entry.value }))
+  }, [moodEntries, todayStr])
 
-    const todayMoods = moodEntries
-      .filter(entry => entry.date === todayStr)
-      .map(entry => ({
-        time: entry.time,
-        mood: entry.mood,
-      }))
-
-    if (todayMoods.length === 0) {
-      return []
-    }
-
-    const parseTime = (timeStr) => {
-      const [time, period] = timeStr.split(' ')
-      const [hours, minutes] = time.split(':')
-      let hour = parseInt(hours, 10)
-      if (period === 'PM' && hour !== 12) hour += 12
-      if (period === 'AM' && hour === 12) hour = 0
-      return hour * 60 + parseInt(minutes || 0, 10)
-    }
-
-    return [...todayMoods].sort((a, b) => parseTime(a.time) - parseTime(b.time))
-  }, [moodEntries])
-
-  const todayStr = getTodayFormatted()
   const hasTodayData = dailyData.length > 0
 
   return (

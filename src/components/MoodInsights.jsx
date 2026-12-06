@@ -1,20 +1,18 @@
 import { useMemo } from 'react'
-import { useHealthData } from '../context/HealthDataContext'
+import { useEntries } from '../context/HealthDataContext'
+import { formatDate } from '../utils/helpers'
 
 const WEEKS = 13
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MOOD_COLORS = ['bg-red-400', 'bg-orange-300', 'bg-yellow-200', 'bg-lime-400', 'bg-green-600']
 
-const dayKey = (date) =>
-  date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
-
 function MoodInsights() {
-  const { moodEntries } = useHealthData()
+  const moodEntries = useEntries('mood')
 
   const { weeks, streak, monthAvg, bestDay, worstDay } = useMemo(() => {
     const moodsByDay = {}
     for (const entry of moodEntries) {
-      (moodsByDay[dayKey(new Date(entry.timestamp))] ??= []).push(entry.mood)
+      (moodsByDay[formatDate(entry.timestamp)] ??= []).push(entry.value)
     }
 
     const today = new Date()
@@ -29,7 +27,7 @@ function MoodInsights() {
       for (let d = 0; d < 7; d++) {
         const date = new Date(start)
         date.setDate(start.getDate() + w * 7 + d)
-        const moods = moodsByDay[dayKey(date)]
+        const moods = moodsByDay[formatDate(date)]
         const avg = moods && moods.reduce((a, b) => a + b, 0) / moods.length
         let color = 'bg-gray-100'
         if (date > today) color = 'invisible'
@@ -42,8 +40,8 @@ function MoodInsights() {
     // Streak: consecutive logged days ending today, or yesterday if today isn't logged yet.
     let streak = 0
     const cursor = new Date(today)
-    if (!moodsByDay[dayKey(cursor)]) cursor.setDate(cursor.getDate() - 1)
-    while (moodsByDay[dayKey(cursor)]) {
+    if (!moodsByDay[formatDate(cursor)]) cursor.setDate(cursor.getDate() - 1)
+    while (moodsByDay[formatDate(cursor)]) {
       streak++
       cursor.setDate(cursor.getDate() - 1)
     }
@@ -52,12 +50,12 @@ function MoodInsights() {
     monthAgo.setDate(today.getDate() - 29)
     const recent = moodEntries.filter((e) => new Date(e.timestamp) >= monthAgo)
     const monthAvg = recent.length
-      ? recent.reduce((sum, e) => sum + e.mood, 0) / recent.length
+      ? recent.reduce((sum, e) => sum + e.value, 0) / recent.length
       : null
 
     const byWeekday = Array.from({ length: 7 }, () => [])
     for (const entry of moodEntries) {
-      byWeekday[new Date(entry.timestamp).getDay()].push(entry.mood)
+      byWeekday[new Date(entry.timestamp).getDay()].push(entry.value)
     }
     const weekdayAvgs = byWeekday
       .map((moods, day) => ({ day, avg: moods.reduce((a, b) => a + b, 0) / moods.length }))

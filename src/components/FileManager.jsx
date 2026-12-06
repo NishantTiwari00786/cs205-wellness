@@ -2,15 +2,15 @@ import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function FileManager() {
-  const { exportData, importData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
+  const { exportData, importData, clearEntries, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
-  const [importSuccess, setImportSuccess] = useState(false)
+  const [importSuccess, setImportSuccess] = useState('')
   const fileInputRef = useRef(null)
 
   useEffect(() => {
     if (fileStatus === 'saved') {
-      setTimeout(() => setImportSuccess(false), 2000)
+      setTimeout(() => setImportSuccess(''), 2000)
     }
   }, [fileStatus])
 
@@ -42,29 +42,33 @@ function FileManager() {
 
   const handleImport = (jsonString = importText) => {
     setImportError('')
-    setImportSuccess(false)
-    
+    setImportSuccess('')
+
     if (!jsonString.trim()) {
       setImportError('Please provide JSON data')
       return
     }
 
-    const success = importData(jsonString)
-    if (success) {
-      setImportSuccess(true)
-      setImportText('')
-      setTimeout(() => setImportSuccess(false), 3000)
-    } else {
+    const result = importData(jsonString)
+    if (!result) {
       setImportError('Invalid data format. Please check your JSON structure.')
+    } else if (result.entries.length === 0 && result.skipped > 0) {
+      setImportError(`No valid entries found (${result.skipped} rejected).`)
+    } else {
+      const skipped = result.skipped ? ` (${result.skipped} invalid entries skipped)` : ''
+      const count = result.entries.length
+      setImportSuccess(`Imported ${count} ${count === 1 ? 'entry' : 'entries'}${skipped}.`)
+      setImportText('')
+      setTimeout(() => setImportSuccess(''), 4000)
     }
   }
 
   const handleClear = () => {
     if (window.confirm('Are you sure you want to clear all data? This cannot be undone.')) {
-      importData(JSON.stringify({ moodEntries: [] }))
+      clearEntries()
       setImportText('')
-      setImportSuccess(true)
-      setTimeout(() => setImportSuccess(false), 3000)
+      setImportSuccess('All data cleared.')
+      setTimeout(() => setImportSuccess(''), 3000)
     }
   }
 
@@ -98,17 +102,16 @@ function FileManager() {
           ) : (
             <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-sm text-blue-700">
-                File will be set up automatically on first use. Your data is saved to browser storage.
+                Your data is saved to browser storage. Click "Set Up File Now" to also keep a copy in a file on your computer.
               </p>
             </div>
           )}
           <div className="flex gap-2">
             <button
               onClick={async () => {
-                const success = await setupFileHandle()
-                if (success) {
-                  setImportSuccess(true)
-                  setTimeout(() => setImportSuccess(false), 3000)
+                if (await setupFileHandle()) {
+                  setImportSuccess('File set up. Changes now save to it automatically.')
+                  setTimeout(() => setImportSuccess(''), 3000)
                 }
               }}
               className="flex-1 bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
@@ -117,10 +120,9 @@ function FileManager() {
             </button>
             <button
               onClick={async () => {
-                const success = await loadFromFile()
-                if (success) {
-                  setImportSuccess(true)
-                  setTimeout(() => setImportSuccess(false), 3000)
+                if (await loadFromFile()) {
+                  setImportSuccess('Data loaded from file.')
+                  setTimeout(() => setImportSuccess(''), 3000)
                 }
               }}
               className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
@@ -173,7 +175,7 @@ function FileManager() {
               id="importText"
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder='{"moodEntries": [...] }'
+              placeholder='{"version": 2, "entries": [...] }'
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent font-mono text-sm"
               rows="8"
             />
@@ -202,7 +204,7 @@ function FileManager() {
 
           {importSuccess && (
             <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-sm text-green-600">Data imported successfully!</p>
+              <p className="text-sm text-green-600">{importSuccess}</p>
             </div>
           )}
         </div>
@@ -214,13 +216,14 @@ function FileManager() {
           </p>
           <pre className="bg-gray-50 p-3 rounded-sm text-xs overflow-x-auto">
 {`{
-  "moodEntries": [
+  "version": 2,
+  "entries": [
     {
       "id": 1234567890,
-      "mood": 4,
-      "timestamp": "2024-01-15T12:00:00.000Z",
-      "time": "12:00 PM",
-      "date": "1/15/2024"
+      "type": "mood",
+      "value": 4,
+      "timestamp": "2026-01-15T12:00:00.000Z",
+      "note": "optional, up to 140 characters"
     }
   ]
 }`}
