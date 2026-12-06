@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { useHealthData } from '../context/HealthDataContext'
 
 // Only Chromium desktop browsers can keep a file open and write to it. Safari, Firefox and the phone apps can't.
@@ -17,13 +20,27 @@ function FileManager() {
     }
   }, [fileStatus])
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const data = exportData()
+    const fileName = `health-tracking-data-${new Date().toISOString().split('T')[0]}.json`
+
+    // The phone apps have no download manager, so save the file and open the share sheet instead
+    // (Save to Files, AirDrop, email). Closing the sheet without picking anything isn't an error.
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { uri } = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache, encoding: Encoding.UTF8 })
+        await Share.share({ title: 'Wellness Tracker data', files: [uri] })
+      } catch (error) {
+        if (error.message !== 'Share canceled') setImportError('Could not export your data. Please try again.')
+      }
+      return
+    }
+
     const blob = new Blob([data], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `health-tracking-data-${new Date().toISOString().split('T')[0]}.json`
+    a.download = fileName
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -169,7 +186,7 @@ function FileManager() {
         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
           <h3 className="text-lg font-medium text-gray-700 dark:text-gray-200 mb-2">Manual Export</h3>
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
-            Download your data as a JSON file that you can edit directly
+            Save your data as a JSON file you can back up, move to another device or edit directly
           </p>
           <button
             onClick={handleExport}
