@@ -29,7 +29,12 @@ function NotesInsights() {
         seenNoteSets.add(noteSet)
         return true
       })
-      .map(([word, notes]) => ({ word, avg: average(notes.map((e) => e.value)), count: notes.length }))
+      .map(([word, notes]) => {
+        const avg = average(notes.map((e) => e.value))
+        // Show the word in context: the note whose mood is closest to the word's average is the most typical one.
+        const example = notes.reduce((best, e) => (Math.abs(e.value - avg) < Math.abs(best.value - avg) ? e : best)).note
+        return { word, avg, count: notes.length, example }
+      })
       .sort((a, b) => b.avg - a.avg)
 
     return {
@@ -52,7 +57,7 @@ function NotesInsights() {
           <p className="text-gray-600 dark:text-gray-300 mb-4">
             Your average mood is {overall.toFixed(1)}. Words from your notes on days above and below that:
           </p>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               ['Better days', better, 'bg-green-50 dark:bg-green-950/40 text-green-800 dark:text-green-300'],
               ['Tougher days', worse, 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300'],
@@ -60,12 +65,13 @@ function NotesInsights() {
               <div key={title}>
                 <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">{title}</h4>
                 <ul className="space-y-2">
-                  {words.map(({ word, avg, count }) => (
+                  {words.map(({ word, avg, count, example }) => (
                     <li key={word} className={`rounded-lg px-3 py-2 ${colors}`}>
                       <span className="font-medium">&ldquo;{word}&rdquo;</span>
                       <span className="block text-xs opacity-80">
                         {avg.toFixed(1)} average mood · {count} notes
                       </span>
+                      <span className="block text-sm italic mt-1">e.g. &ldquo;{example}&rdquo;</span>
                     </li>
                   ))}
                 </ul>
