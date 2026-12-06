@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts'
 import { useHealthData, useEntries } from '../context/HealthDataContext'
 import { TRACKERS, isValidValue } from '../config/trackers'
-import { formatDate } from '../utils/helpers'
-
-// Large numbers like steps read better without decimals.
-const format = (value) => value.toLocaleString(undefined, { maximumFractionDigits: value >= 100 ? 0 : 1 })
+import { formatDate, formatNumber } from '../utils/helpers'
 
 // One card for any tracker that holds a single total per day (sleep, water, steps).
 function DailyTracker({ type }) {
@@ -104,7 +101,7 @@ function DailyTracker({ type }) {
         />
       </div>
       <p className="text-sm text-gray-600 mb-4">
-        Today: {format(current)} / {format(goal)} {unit}
+        Today: {formatNumber(current)} / {formatNumber(goal)} {unit}
         {current >= goal && <span className="text-green-600 font-medium"> · Goal met</span>}
         {input !== 'counter' && today !== null && ' · Saving again replaces today'}
       </p>
@@ -112,7 +109,7 @@ function DailyTracker({ type }) {
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div className="bg-indigo-50 rounded-lg p-3">
           <p className="text-xs text-gray-600">7-day average</p>
-          <p className="text-xl font-semibold text-indigo-700">{average === null ? '—' : format(average)}</p>
+          <p className="text-xl font-semibold text-indigo-700">{average === null ? '—' : formatNumber(average)}</p>
         </div>
         <div className="bg-indigo-50 rounded-lg p-3">
           <p className="text-xs text-gray-600">Goal streak</p>
@@ -127,7 +124,7 @@ function DailyTracker({ type }) {
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="day" />
           <YAxis />
-          <Tooltip formatter={(value) => [`${format(value)} ${unit}`, label]} />
+          <Tooltip formatter={(value) => [`${formatNumber(value)} ${unit}`, label]} />
           <ReferenceLine y={goal} stroke="#10b981" strokeDasharray="4 4" />
           <Bar dataKey="value" fill={color} />
         </BarChart>

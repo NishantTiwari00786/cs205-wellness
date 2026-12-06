@@ -9,7 +9,9 @@ import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 import MoodInsights from './components/MoodInsights'
 import MoodTrend from './components/MoodTrend'
-import SleepMoodCorrelation from './components/SleepMoodCorrelation'
+import MoodFactors from './components/MoodFactors'
+import NotesInsights from './components/NotesInsights'
+import WeeklyReport from './components/WeeklyReport'
 
 const TABS = [
   { id: 'today', label: 'Today' },
@@ -65,7 +67,9 @@ function App() {
           {activeTab === 'insights' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <MoodInsights />
-              <SleepMoodCorrelation />
+              <MoodFactors />
+              <WeeklyReport />
+              <NotesInsights />
               <MoodTrend />
               <WeeklyGraph />
             </div>

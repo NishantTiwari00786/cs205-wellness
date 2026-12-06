@@ -26,6 +26,7 @@ export function generateSampleData() {
   const start = new Date(now)
   start.setDate(now.getDate() - DAYS + 1)
   const medications = MEDICATIONS.map(({ name, dose }) => ({ id: id++, name, dose, addedAt: start.toISOString() }))
+  let previousSteps = 7500
 
   for (let daysAgo = DAYS - 1; daysAgo >= 0; daysAgo--) {
     if (daysAgo > 14 && Math.random() < 0.1) continue
@@ -51,8 +52,15 @@ export function generateSampleData() {
       if (Math.random() < MEDICATIONS[i].takenRate) add({ type: 'medication', value: 1, medicationId: med.id }, at(8))
     })
 
+    // Activity lifts mood on the same day and, a little, the next day.
     const expectedMood =
-      3.4 + WEEKDAY_EFFECT[day.getDay()] + 0.4 * (sleep - 7) + 0.05 * (water - 7) + 0.00008 * (steps - 7500)
+      3.4 +
+      WEEKDAY_EFFECT[day.getDay()] +
+      0.4 * (sleep - 7) +
+      0.05 * (water - 7) +
+      0.00008 * (steps - 7500) +
+      0.00006 * (previousSteps - 7500)
+    previousSteps = steps
     const checkIns = 1 + Math.floor(Math.random() * 3)
     for (let i = 0; i < checkIns; i++) {
       const mood = clamp(Math.round(randomNormal(expectedMood, 0.7)), 1, 5)
