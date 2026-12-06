@@ -1,47 +1,49 @@
 import { useMemo } from 'react'
-import { useHealthData, useEntries } from '../context/HealthDataContext'
+import { useHealthData } from '../context/HealthDataContext'
+import { TRACKERS } from '../config/trackers'
 import { formatDate, formatTime } from '../utils/helpers'
 
 function HistoryView() {
-  const { deleteEntry } = useHealthData()
-  const moodEntries = useEntries('mood')
+  const { entries, deleteEntry } = useHealthData()
 
   // Newest first; object keys keep insertion order, so the date groups stay newest first too.
   const groupedByDate = useMemo(() => {
     const grouped = {}
-    for (const entry of [...moodEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
+    for (const entry of [...entries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
       (grouped[formatDate(entry.timestamp)] ??= []).push(entry)
     }
     return grouped
-  }, [moodEntries])
+  }, [entries])
 
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
-      <h2 className="text-2xl font-semibold text-gray-800 mb-6">Mood History</h2>
+      <h2 className="text-2xl font-semibold text-gray-800 mb-6">History</h2>
 
-      {moodEntries.length === 0 ? (
+      {entries.length === 0 ? (
         <p className="text-gray-500 text-center py-8">
-          No history yet. Start logging your mood to see it here.
+          No history yet. Log your mood or sleep to see it here.
         </p>
       ) : (
         <div className="space-y-6">
-          {Object.entries(groupedByDate).map(([date, entries]) => (
+          {Object.entries(groupedByDate).map(([date, dayEntries]) => (
             <div key={date} className="border-b border-gray-200 pb-4 last:border-b-0">
               <h3 className="text-lg font-semibold text-gray-700 mb-3">{date}</h3>
               <div className="space-y-2">
-                {entries.map((entry) => (
+                {dayEntries.map((entry) => (
                   <div
                     key={entry.id}
                     className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex-1">
-                      <span className="font-medium text-gray-800">Mood: {entry.value}</span>
+                      <span className="font-medium text-gray-800">
+                        {TRACKERS[entry.type].label}: {entry.value} {TRACKERS[entry.type].unit}
+                      </span>
                       <span className="text-gray-500 text-sm ml-2">• {formatTime(entry.timestamp)}</span>
                       {entry.note && <p className="text-sm text-gray-600 italic mt-1">{entry.note}</p>}
                     </div>
                     <button
                       onClick={() => {
-                        if (window.confirm('Delete this mood entry?')) {
+                        if (window.confirm('Delete this entry?')) {
                           deleteEntry(entry.id)
                         }
                       }}

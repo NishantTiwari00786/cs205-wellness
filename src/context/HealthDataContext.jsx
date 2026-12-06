@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef, useMemo } from 'react'
 import { loadEntries, saveEntries, parseData } from '../utils/storage'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
+import { generateSampleData } from '../utils/sampleData'
 
 const HealthDataContext = createContext()
 
@@ -74,6 +75,10 @@ export function HealthDataProvider({ children }) {
   const clearEntries = () => {
     setEntries([])
   }
+  
+  const loadSampleData = () => {
+    setEntries(generateSampleData())
+  }
 
   const exportData = () => {
     return JSON.stringify({ version: 2, entries, exportedAt: new Date().toISOString() }, null, 2)
@@ -96,6 +101,7 @@ export function HealthDataProvider({ children }) {
         addEntry,
         deleteEntry,
         clearEntries,
+        loadSampleData,
         exportData,
         importData,
         setupFileHandle,

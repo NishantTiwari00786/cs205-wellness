@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function FileManager() {
-  const { exportData, importData, clearEntries, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
+  const { exportData, importData, clearEntries, loadSampleData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
   const [importSuccess, setImportSuccess] = useState('')
@@ -38,6 +38,7 @@ function FileManager() {
       }
       reader.readAsText(file)
     }
+    e.target.value = ''
   }
 
   const handleImport = (jsonString = importText) => {
@@ -60,6 +61,14 @@ function FileManager() {
       setImportSuccess(`Imported ${count} ${count === 1 ? 'entry' : 'entries'}${skipped}.`)
       setImportText('')
       setTimeout(() => setImportSuccess(''), 4000)
+    }
+  }
+
+  const handleLoadSample = () => {
+    if (window.confirm('Replace all your data with 90 days of sample data?')) {
+      loadSampleData()
+      setImportSuccess('Loaded 90 days of sample mood and sleep data.')
+      setTimeout(() => setImportSuccess(''), 3000)
     }
   }
 
@@ -133,6 +142,19 @@ function FileManager() {
         </div>
 
         <div className="border-t border-gray-200 pt-4">
+          <h3 className="text-lg font-medium text-gray-700 mb-2">Try It with Sample Data</h3>
+          <p className="text-sm text-gray-600 mb-3">
+            Fill the app with 90 days of generated mood and sleep data ending today. This replaces your current data.
+          </p>
+          <button
+            onClick={handleLoadSample}
+            className="w-full bg-amber-500 text-white py-2 px-4 rounded-lg hover:bg-amber-600 transition-colors font-medium"
+          >
+            Load Sample Data
+          </button>
+        </div>
+
+        <div className="border-t border-gray-200 pt-4">
           <h3 className="text-lg font-medium text-gray-700 mb-2">Manual Export</h3>
           <p className="text-sm text-gray-600 mb-3">
             Download your data as a JSON file that you can edit directly
@@ -150,7 +172,7 @@ function FileManager() {
           <p className="text-sm text-gray-600 mb-3">
             Load data from a JSON file or paste JSON directly
           </p>
-          
+
           <div className="mb-3">
             <input
               type="file"
