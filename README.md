@@ -5,6 +5,8 @@ Runs in the browser and as an iOS app. All data stays on your device.
 
 **Live demo:** https://cs205-wellness.vercel.app/ (open the **Data** tab and click **Load Sample Data** to explore with 90 days of data)
 
+** Slide Deck:** https://docs.google.com/presentation/d/1c3L4GHECOoYHXjJkmzzdHe-zISg5t1Tp/edit?usp=sharing&ouid=107049065400807708676&rtpof=true&sd=true 
+
 Built for UCR CS205 (Fall 2026) on top of the [course base repo](https://github.com/FYYFU/UCR-F26-CS205-Project-Base).
 How I used AI tools is documented in [AI_USAGE.md](AI_USAGE.md).
 
